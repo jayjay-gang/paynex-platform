@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAYNEX Admin Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f3f7ff;
+    color: #183153;
+}
+
+header {
+    background: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px #dce7f5;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #1266e8;
+}
+
+.badge {
+    background: #e5efff;
+    color: #1266e8;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px 18px;
+}
+
+h1 {
+    font-size: 25px;
+}
+
+.subtitle {
+    color: #718096;
+    margin-bottom: 25px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 3px 14px #e3ebf6;
+}
+
+.card p {
+    color: #718096;
+    font-size: 13px;
+}
+
+.card h2 {
+    color: #1266e8;
+    font-size: 25px;
+}
+
+.section {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    margin-top: 25px;
+    box-shadow: 0 3px 14px #e3ebf6;
+}
+
+.notice {
+    background: #edf4ff;
+    padding: 16px;
+    border-radius: 10px;
+    color: #24508a;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #8492a6;
+    font-size: 12px;
+}
+
+@media(max-width:650px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">PAYNEX</div>
+    <div class="badge">ADMIN PANEL</div>
+</header>
+
+<main>
+
+    <h1>Admin Dashboard</h1>
+    <p class="subtitle">
+        Manage PAYNEX platform activities.
+    </p>
+
+    <div class="grid">
+
+        <div class="card">
+            <p>Total Users</p>
+            <h2>--</h2>
+        </div>
+
+        <div class="card">
+            <p>Pending Deposits</p>
+            <h2>--</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Transactions</p>
+            <h2>--</h2>
+        </div>
+
+    </div>
+
+    <div class="section">
+        <h3>Deposit Management</h3>
+
+        <div class="notice">
+            Deposit management is being configured.
+            Requests will appear here after the secure
+            administrator backend is connected.
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>User Management</h3>
+
+        <div class="notice">
+            Customer management will become available
+            after administrator authentication is connected.
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    PAYNEX © 2026 — Administrative Workspace
+</footer>
+
+</body>
+</html>

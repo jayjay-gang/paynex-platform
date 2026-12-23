@@ -164,11 +164,11 @@ const {data:profile,error}=await supabase
 .single();
 
 if(error){
-console.error(error);
-document.getElementById("fullName").textContent="Profile unavailable";
+console.error("PAYNEX PROFILE ERROR:", error);
+document.getElementById("fullName").textContent =
+"Error: " + error.message;
 return;
 }
-
 const name=profile.full_name || "PAYNEX User";
 
 document.getElementById("welcomeName").textContent="Welcome, "+name+" 👋";

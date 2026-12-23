@@ -56,6 +56,27 @@ h1 {
     margin-bottom: 25px;
 }
 
+.top-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+button {
+    background: #1266e8;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -96,11 +117,31 @@ h1 {
     line-height: 1.6;
 }
 
+.error {
+    background: #fff0f0;
+    color: #b42318;
+    padding: 14px;
+    border-radius: 9px;
+    margin-top: 15px;
+    display: none;
+}
+
 footer {
     text-align: center;
     padding: 30px;
     color: #8492a6;
     font-size: 12px;
+}
+
+#dashboardContent {
+    display: none;
+}
+
+#loadingMessage {
+    text-align: center;
+    padding: 60px 15px;
+    color: #1266e8;
+    font-weight: bold;
 }
 
 @media(max-width:650px) {
@@ -118,39 +159,49 @@ footer {
     <div class="badge">ADMIN PANEL</div>
 </header>
 
-<main>
+<div id="loadingMessage">Verifying administrator access...</div>
+
+<main id="dashboardContent">
 
     <h1>Admin Dashboard</h1>
+
     <p class="subtitle">
         Manage PAYNEX platform activities.
     </p>
+
+    <div class="top-actions">
+        <button id="refreshButton">Refresh Statistics</button>
+        <button id="logoutButton">Logout</button>
+    </div>
 
     <div class="grid">
 
         <div class="card">
             <p>Total Users</p>
-            <h2>--</h2>
+            <h2 id="totalUsers">Loading...</h2>
         </div>
 
         <div class="card">
             <p>Pending Deposits</p>
-            <h2>--</h2>
+            <h2 id="pendingDeposits">Loading...</h2>
         </div>
 
         <div class="card">
             <p>Total Transactions</p>
-            <h2>--</h2>
+            <h2 id="totalTransactions">Loading...</h2>
         </div>
 
     </div>
+
+    <div id="errorMessage" class="error"></div>
 
     <div class="section">
         <h3>Deposit Management</h3>
 
         <div class="notice">
-            Deposit management is being configured.
-            Requests will appear here after the secure
-            administrator backend is connected.
+            Live deposit statistics are connected.
+            Deposit approval and rejection controls
+            will be added in the next stage.
         </div>
     </div>
 
@@ -158,8 +209,8 @@ footer {
         <h3>User Management</h3>
 
         <div class="notice">
-            Customer management will become available
-            after administrator authentication is connected.
+            Administrator authentication is active.
+            Detailed customer management will be added next.
         </div>
     </div>
 
@@ -168,35 +219,131 @@ footer {
 <footer>
     PAYNEX © 2026 — Administrative Workspace
 </footer>
+
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL = "https://ollzpkjsexutmajrxhoh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Bza0VKcoGRmGqZv9QFu59w_M0avQclX";
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL =
+"https://ollzpkjsexutmajrxhoh.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_Bza0VKcoGRmGqZv9QFu59w_M0avQclX";
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const loadingMessage =
+document.getElementById("loadingMessage");
+
+const dashboardContent =
+document.getElementById("dashboardContent");
+
+const errorMessage =
+document.getElementById("errorMessage");
 
 async function verifyAdmin() {
-    const { data, error } = await supabase.auth.getSession();
+
+    const { data, error } =
+    await supabase.auth.getSession();
 
     if (error || !data.session) {
         window.location.href = "login.html";
-        return;
+        return false;
     }
 
     const { data: result, error: functionError } =
-        await supabase.functions.invoke("admin-check");
+    await supabase.functions.invoke("admin-check");
 
-    if (functionError || !result || !result.authorized) {
-        alert("Access denied. Administrator permission required.");
+    if (
+        functionError ||
+        !result ||
+        result.authorized !== true
+    ) {
+        alert("Administrator access denied.");
         window.location.href = "dashboard.html";
+        return false;
+    }
+
+    loadingMessage.style.display = "none";
+    dashboardContent.style.display = "block";
+
+    return true;
+}
+
+async function loadStatistics() {
+
+    const refreshButton =
+    document.getElementById("refreshButton");
+
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Loading...";
+
+    errorMessage.style.display = "none";
+
+    document.getElementById("totalUsers").textContent = "...";
+    document.getElementById("pendingDeposits").textContent = "...";
+    document.getElementById("totalTransactions").textContent = "...";
+
+    const { data, error } =
+    await supabase.functions.invoke("admin-data");
+
+    refreshButton.disabled = false;
+    refreshButton.textContent = "Refresh Statistics";
+
+    if (error || !data || !data.success) {
+
+        console.error("PAYNEX STATISTICS ERROR:", error || data);
+
+        errorMessage.textContent =
+        data?.error || error?.message ||
+        "Unable to load PAYNEX statistics.";
+
+        errorMessage.style.display = "block";
+
+        document.getElementById("totalUsers").textContent = "--";
+        document.getElementById("pendingDeposits").textContent = "--";
+        document.getElementById("totalTransactions").textContent = "--";
+
         return;
     }
 
-    console.log("PAYNEX Admin verified successfully.");
+    document.getElementById("totalUsers").textContent =
+    Number(data.totalUsers).toLocaleString();
+
+    document.getElementById("pendingDeposits").textContent =
+    Number(data.pendingDeposits).toLocaleString();
+
+    document.getElementById("totalTransactions").textContent =
+    Number(data.totalTransactions).toLocaleString();
 }
 
-verifyAdmin();
+async function startDashboard() {
+
+    const authorized = await verifyAdmin();
+
+    if (authorized) {
+        await loadStatistics();
+    }
+}
+
+document.getElementById("refreshButton")
+.addEventListener("click", loadStatistics);
+
+document.getElementById("logoutButton")
+.addEventListener("click", async () => {
+
+    await supabase.auth.signOut();
+
+    window.location.href = "login.html";
+});
+
+startDashboard();
+
 </script>
+
 </body>
 </html>

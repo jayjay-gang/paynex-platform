@@ -91,6 +91,40 @@ footer{text-align:center;padding:25px;color:#8492a6;font-size:12px}
         Your PAYNEX available balance
     </p>
 </div>
+    <!-- PAYNEX TRANSACTION HISTORY -->
+<div class="deposit-card" style="margin-top:25px;">
+
+    <h3>Transaction History</h3>
+
+    <p>Your recent wallet activities.</p>
+
+    <div style="overflow-x:auto;">
+
+        <table style="width:100%; border-collapse:collapse; min-width:600px;">
+
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactionsBody">
+                <tr>
+                    <td colspan="5">Loading transactions...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p id="transactionMessage"></p>
+
+</div>
 <div class="deposit-card">
     <h3>Fund Your Wallet</h3>
     <p>Submit a deposit request for administrator verification.</p>
@@ -220,7 +254,72 @@ const supabase = createClient(
 "https://ollzpkjsexutmajrxhoh.supabase.co",
 "sb_publishable_Bza0VKcoGRmGqZv9QFu59w_M0avQclX"
 );
+// PAYNEX TRANSACTION HISTORY
+async function loadTransactions() {
 
+    const tbody = document.getElementById("transactionsBody");
+    const message = document.getElementById("transactionMessage");
+
+    const { data: authData, error: authError } =
+        await supabase.auth.getUser();
+
+    if (authError || !authData.user) {
+        message.textContent = "Please log in to view transactions.";
+        return;
+    }
+
+    const { data: transactions, error } = await supabase
+        .from("wallet_transactions")
+        .select("transaction_type, amount, status, description, created_at")
+        .eq("user_id", authData.user.id)
+        .order("created_at", { ascending: false });
+
+    tbody.replaceChildren();
+
+    if (error) {
+        console.error("TRANSACTION HISTORY ERROR:", error);
+        message.textContent = "Unable to load transaction history.";
+        return;
+    }
+
+    if (!transactions || transactions.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.textContent = "No transactions yet.";
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+    }
+
+    transactions.forEach(transaction => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            transaction.transaction_type,
+            new Intl.NumberFormat("en-NG", {
+                style: "currency",
+                currency: "NGN"
+            }).format(transaction.amount),
+            transaction.status,
+            transaction.description || "Wallet transaction",
+            new Date(transaction.created_at).toLocaleString()
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+    });
+
+    message.textContent = "Transaction history updated.";
+}
 async function loadProfile(){
 
 const {data:authData,error:authError}=await supabase.auth.getUser();
@@ -329,7 +428,7 @@ await supabase.auth.signOut();
 window.location.href="login.html";
 });
 
-loadProfile();
+loadProfile();loadTransactions();
 
 </script>
 

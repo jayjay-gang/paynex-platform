@@ -221,7 +221,34 @@ footer {
 
     <p id="depositMessage"></p>
 </div>
+<!-- PAYNEX WITHDRAWAL MANAGEMENT -->
+<div class="deposit-card" style="margin-top:30px;">
+    <h3>Pending Withdrawal Requests</h3>
+    <p>Review and process customer withdrawal requests.</p>
 
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; min-width:850px;">
+            <thead>
+                <tr>
+                    <th>Amount</th>
+                    <th>Bank</th>
+                    <th>Account Name</th>
+                    <th>Account Number</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="withdrawalsBody">
+                <tr>
+                    <td colspan="6">Loading withdrawals...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p id="withdrawalsMessage"></p>
+</div>
     <div class="section">
         <h3>User Management</h3>
 

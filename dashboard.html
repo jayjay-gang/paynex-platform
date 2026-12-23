@@ -46,10 +46,12 @@ footer{text-align:center;padding:25px;color:#8492a6;font-size:12px}
 <p id="userEmail">Loading account information...</p>
 </div>
 
-<div class="balance">
-<p>Wallet Balance</p>
-<div class="amount">₦0.00</div>
-<p style="font-size:12px">Wallet funding is not active yet.</p>
+<div class="wallet-card">
+    <p>Wallet Balance</p>
+    <div class="amount" id="walletBalance">Loading...</div>
+    <p style="font-size:12px">
+        Your PAYNEX available balance
+    </p>
 </div>
 
 <div class="grid">
@@ -182,7 +184,22 @@ document.getElementById("createdAt").textContent=
 profile.created_at
 ? new Date(profile.created_at).toLocaleDateString()
 : "Not available";
+const { data: wallet, error: walletError } = await supabase
+    .from("wallets")
+    .select("balance, currency")
+    .eq("user_id", user.id)
+    .single();
 
+if (walletError) {
+    console.error("PAYNEX WALLET ERROR:", walletError);
+    document.getElementById("walletBalance").textContent = "Unavailable";
+} else {
+    document.getElementById("walletBalance").textContent =
+        new Intl.NumberFormat("en-NG", {
+            style: "currency",
+            currency: wallet.currency || "NGN"
+        }).format(wallet.balance);
+}
 }
 
 document.getElementById("logout").addEventListener("click",async()=>{

@@ -168,6 +168,35 @@ footer {
 <footer>
     PAYNEX © 2026 — Administrative Workspace
 </footer>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
+const SUPABASE_URL = "https://ollzpkjsexutmajrxhoh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Bza0VKcoGRmGqZv9QFu59w_M0avQclX";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function verifyAdmin() {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error || !data.session) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const { data: result, error: functionError } =
+        await supabase.functions.invoke("admin-check");
+
+    if (functionError || !result || !result.authorized) {
+        alert("Access denied. Administrator permission required.");
+        window.location.href = "dashboard.html";
+        return;
+    }
+
+    console.log("PAYNEX Admin verified successfully.");
+}
+
+verifyAdmin();
+</script>
 </body>
 </html>

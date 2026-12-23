@@ -402,6 +402,134 @@ async function processDeposit(id, action) {
     message.textContent = data.message || "Deposit processed.";
     await loadStatistics();
 }
+    // PAYNEX WITHDRAWAL MANAGEMENT
+
+async function loadWithdrawals() {
+    const tbody = document.getElementById("withdrawalsBody");
+    const message = document.getElementById("withdrawalsMessage");
+
+    tbody.replaceChildren();
+    message.textContent = "Loading withdrawals...";
+
+    const { data, error } = await supabase.functions.invoke(
+        "admin-withdrawal-data"
+    );
+
+    if (error || !data || !data.success) {
+        message.textContent =
+            data?.error || error?.message ||
+            "Unable to load withdrawal requests.";
+        return;
+    }
+
+    const withdrawals = data.withdrawals || [];
+
+    if (withdrawals.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 6;
+        cell.textContent = "No pending withdrawals.";
+        row.appendChild(cell);
+        tbody.appendChild(row);
+
+        message.textContent = "Withdrawal records updated.";
+        return;
+    }
+
+    withdrawals.forEach(withdrawal => {
+        const row = document.createElement("tr");
+
+        const values = [
+            new Intl.NumberFormat("en-NG", {
+                style: "currency",
+                currency: "NGN"
+            }).format(withdrawal.amount),
+
+            withdrawal.bank_name,
+            withdrawal.account_name,
+            withdrawal.account_number,
+            new Date(withdrawal.created_at).toLocaleString()
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actions = document.createElement("td");
+
+        ["rejected", "paid"].forEach(action => {
+            const button = document.createElement("button");
+
+            button.textContent =
+                action === "rejected" ? "Reject" : "Mark Paid";
+
+            button.style.margin = "4px";
+            button.style.background =
+                action === "rejected" ? "#d93636" : "#138a45";
+            button.style.color = "white";
+            button.style.padding = "8px";
+            button.style.border = "none";
+            button.style.borderRadius = "5px";
+
+            button.addEventListener("click", () => {
+                processWithdrawal(withdrawal.id, action);
+            });
+
+            actions.appendChild(button);
+        });
+
+        row.appendChild(actions);
+        tbody.appendChild(row);
+    });
+
+    message.textContent = "Withdrawal requests loaded.";
+}
+
+async function processWithdrawal(id, action) {
+    const message =
+        document.getElementById("withdrawalsMessage");
+
+    let confirmation;
+
+    if (action === "paid") {
+        confirmation =
+            "Have you actually sent the bank transfer and confirmed it was successful?";
+    } else {
+        confirmation =
+            "Reject this withdrawal? The customer's reserved funds will be refunded automatically.";
+    }
+
+    if (!confirm(confirmation)) {
+        return;
+    }
+
+    message.textContent = "Processing withdrawal...";
+
+    const { data, error } =
+        await supabase.functions.invoke(
+            "admin-withdrawal-action",
+            {
+                body: {
+                    withdrawal_id: id,
+                    action: action
+                }
+            }
+        );
+
+    if (error || !data || !data.success) {
+        message.textContent =
+            data?.error || error?.message ||
+            "Withdrawal processing failed.";
+        return;
+    }
+
+    message.textContent =
+        data.message || "Withdrawal processed successfully.";
+
+    await loadStatistics();
+}
 async function loadStatistics() {
 
     const refreshButton =
@@ -447,7 +575,7 @@ async function loadStatistics() {
 
     document.getElementById("totalTransactions").textContent =
     Number(data.totalTransactions).toLocaleString();
-    renderDeposits(data.deposits || []);
+    renderDeposits(data.deposits || []);await loadWithdrawals();
 }
 
 async function startDashboard() {

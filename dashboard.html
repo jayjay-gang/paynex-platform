@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAYNEX | Dashboard</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f3f7ff;color:#183153}
+header{background:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #dce7f5}
+.logo{font-size:25px;font-weight:bold;color:#1266e8}
+.logout{background:#edf4ff;color:#1266e8;border:0;padding:10px 15px;border-radius:8px;font-weight:bold}
+main{max-width:1050px;margin:auto;padding:25px 18px}
+.welcome{margin-bottom:22px}
+.welcome h2{margin-bottom:6px}
+.welcome p{color:#718096}
+.balance{background:linear-gradient(120deg,#1266e8,#0646a8);color:white;padding:27px;border-radius:17px;margin-bottom:25px}
+.balance p{opacity:.85;margin:0}
+.amount{font-size:35px;font-weight:bold;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:white;padding:22px 15px;border-radius:13px;box-shadow:0 3px 14px #e3ebf6;text-align:center}
+.icon{font-size:27px;margin-bottom:10px}
+.card h3{font-size:16px;margin:5px}
+.card p{font-size:12px;color:#718096}
+.section{background:white;padding:22px;border-radius:13px;margin-top:22px}
+.section h3{margin-top:0}
+.notice{background:#edf4ff;padding:14px;border-radius:9px;font-size:13px;color:#24508a;line-height:1.6}
+footer{text-align:center;padding:25px;color:#8492a6;font-size:12px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr)}.amount{font-size:30px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">PAYNEX</div>
+<button class="logout" id="logout">Sign Out</button>
+</header>
+
+<main>
+
+<div class="welcome">
+<h2>Welcome to PAYNEX 👋</h2>
+<p id="userEmail">Loading your account...</p>
+</div>
+
+<div class="balance">
+<p>Wallet Balance</p>
+<div class="amount">₦0.00</div>
+<p style="margin-top:10px;font-size:12px">
+Your wallet dashboard
+</p>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">💳</div>
+<h3>My Wallet</h3>
+<p>View your wallet</p>
+</div>
+
+<div class="card">
+<div class="icon">➕</div>
+<h3>Add Money</h3>
+<p>Deposit interface coming soon</p>
+</div>
+
+<div class="card">
+<div class="icon">↗️</div>
+<h3>Transfers</h3>
+<p>Transfer interface coming soon</p>
+</div>
+
+<div class="card">
+<div class="icon">📊</div>
+<h3>Investments</h3>
+<p>Investment features coming soon</p>
+</div>
+
+<div class="card">
+<div class="icon">₿</div>
+<h3>Crypto Wallet</h3>
+<p>Crypto features coming soon</p>
+</div>
+
+<div class="card">
+<div class="icon">⚙️</div>
+<h3>Settings</h3>
+<p>Account settings coming soon</p>
+</div>
+
+</div>
+
+<div class="section">
+<h3>Recent Transactions</h3>
+<p style="color:#718096;font-size:14px">
+No transactions yet.
+</p>
+</div>
+
+<div class="section">
+<h3>Account Information</h3>
+<div class="notice">
+Your PAYNEX account is connected to secure authentication.
+Wallet funding, withdrawals, transfers and investments are not active yet.
+</div>
+</div>
+
+</main>
+
+<footer>
+PAYNEX © 2026. Earn. Connect. Grow.
+</footer>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const supabase = createClient(
+"https://ollzpkjsexutmajrxhoh.supabase.co",
+"sb_publishable_Bza0VKcoGRmGqZv9QFu59w_M0avQclX"
+);
+
+async function checkUser(){
+const {data,error}=await supabase.auth.getUser();
+
+if(error || !data.user){
+window.location.href="login.html";
+return;
+}
+
+document.getElementById("userEmail").textContent=data.user.email;
+}
+
+document.getElementById("logout").addEventListener("click",async()=>{
+await supabase.auth.signOut();
+window.location.href="login.html";
+});
+
+checkUser();
+</script>
+
+</body>
+</htm

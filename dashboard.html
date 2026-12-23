@@ -125,6 +125,33 @@ footer{text-align:center;padding:25px;color:#8492a6;font-size:12px}
     <p id="transactionMessage"></p>
 
 </div>
+    <!-- PAYNEX CUSTOMER WITHDRAWAL HISTORY -->
+<div class="deposit-card" style="margin-top:25px;">
+    <h3>My Withdrawal History</h3>
+    <p>Track the status of your withdrawal requests.</p>
+
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; min-width:650px;">
+            <thead>
+                <tr>
+                    <th>Amount</th>
+                    <th>Bank</th>
+                    <th>Account Number</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="withdrawalHistoryBody">
+                <tr>
+                    <td colspan="5">Loading withdrawal history...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p id="withdrawalHistoryMessage"></p>
+</div>
 <div class="deposit-card">
     <h3>Fund Your Wallet</h3>
     <p>Submit a deposit request for administrator verification.</p>
@@ -371,6 +398,74 @@ async function loadTransactions() {
 
     message.textContent = "Transaction history updated.";
 }
+    // PAYNEX CUSTOMER WITHDRAWAL HISTORY
+
+async function loadWithdrawalHistory() {
+    const tbody = document.getElementById("withdrawalHistoryBody");
+    const message = document.getElementById("withdrawalHistoryMessage");
+
+    const { data: authData, error: authError } =
+        await supabase.auth.getUser();
+
+    if (authError || !authData.user) {
+        message.textContent = "Please log in to view withdrawal history.";
+        return;
+    }
+
+    const { data: withdrawals, error } = await supabase
+        .from("withdrawal_requests")
+        .select("amount, bank_name, account_number, status, created_at")
+        .eq("user_id", authData.user.id)
+        .order("created_at", { ascending: false });
+
+    tbody.replaceChildren();
+
+    if (error) {
+        console.error("WITHDRAWAL HISTORY ERROR:", error);
+        message.textContent = "Unable to load withdrawal history.";
+        return;
+    }
+
+    if (!withdrawals || withdrawals.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.textContent = "No withdrawal requests yet.";
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+
+        message.textContent = "";
+        return;
+    }
+
+    withdrawals.forEach(withdrawal => {
+        const row = document.createElement("tr");
+
+        const values = [
+            new Intl.NumberFormat("en-NG", {
+                style: "currency",
+                currency: "NGN"
+            }).format(withdrawal.amount),
+
+            withdrawal.bank_name,
+            withdrawal.account_number,
+            withdrawal.status.toUpperCase(),
+            new Date(withdrawal.created_at).toLocaleString()
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+    });
+
+    message.textContent = "Withdrawal history updated.";
+}
 async function loadProfile(){
 
 const {data:authData,error:authError}=await supabase.auth.getUser();
@@ -569,7 +664,7 @@ await supabase.auth.signOut();
 window.location.href="login.html";
 });
 
-loadProfile();loadTransactions();
+loadProfile();loadTransactions();loadWithdrawalHistory();
 
 </script>
 

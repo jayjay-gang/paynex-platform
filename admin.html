@@ -196,14 +196,31 @@ footer {
     <div id="errorMessage" class="error"></div>
 
     <div class="section">
-        <h3>Deposit Management</h3>
+    <h3>Pending Deposit Requests</h3>
 
-        <div class="notice">
-            Live deposit statistics are connected.
-            Deposit approval and rejection controls
-            will be added in the next stage.
-        </div>
+    <p>Review and manage customer deposits.</p>
+
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; min-width:650px;">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Reference</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="depositsBody">
+                <tr>
+                    <td colspan="5">Loading deposits...</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
+
+    <p id="depositMessage"></p>
+</div>
 
     <div class="section">
         <h3>User Management</h3>
@@ -273,7 +290,91 @@ async function verifyAdmin() {
 
     return true;
 }
+function renderDeposits(deposits) {
+    const tbody = document.getElementById("depositsBody");
+    tbody.replaceChildren();
 
+    if (!deposits || deposits.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = "No pending deposits.";
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+    }
+
+    deposits.forEach(deposit => {
+        const row = document.createElement("tr");
+
+        [
+            deposit.sender_name,
+            new Intl.NumberFormat("en-NG", {
+                style: "currency",
+                currency: "NGN"
+            }).format(deposit.amount),
+            deposit.payment_reference,
+            new Date(deposit.created_at).toLocaleString()
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actions = document.createElement("td");
+
+        ["approved", "rejected"].forEach(action => {
+            const button = document.createElement("button");
+            button.textContent = action === "approved" ? "Approve" : "Reject";
+            button.style.margin = "4px";
+            button.style.background = action === "approved" ? "#138a45" : "#d93636";
+
+            button.addEventListener("click", () => {
+                processDeposit(deposit.id, action);
+            });
+
+            actions.appendChild(button);
+        });
+
+        row.appendChild(actions);
+        tbody.appendChild(row);
+    });
+}
+
+async function processDeposit(id, action) {
+    const message = document.getElementById("depositMessage");
+
+    if (action === "approved") {
+        if (!confirm("Have you confirmed that the money actually arrived in the bank account?")) {
+            return;
+        }
+    } else {
+        if (!confirm("Are you sure you want to reject this deposit?")) {
+            return;
+        }
+    }
+
+    message.textContent = "Processing...";
+
+    const { data, error } = await supabase.functions.invoke(
+        "admin-deposit-action",
+        {
+            body: {
+                deposit_id: id,
+                action: action
+            }
+        }
+    );
+
+    if (error || !data || !data.success) {
+        message.textContent =
+            data?.error || error?.message || "Deposit processing failed.";
+        return;
+    }
+
+    message.textContent = data.message || "Deposit processed.";
+    await loadStatistics();
+}
 async function loadStatistics() {
 
     const refreshButton =
@@ -319,6 +420,7 @@ async function loadStatistics() {
 
     document.getElementById("totalTransactions").textContent =
     Number(data.totalTransactions).toLocaleString();
+    renderDeposits(data.deposits || []);
 }
 
 async function startDashboard() {

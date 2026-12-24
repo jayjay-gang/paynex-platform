@@ -157,35 +157,20 @@ footer{text-align:center;padding:25px;color:#8492a6;font-size:12px}
     <p>Submit a deposit request for administrator verification.</p>
 
     <form id="depositForm">
-        <label>Deposit Amount (₦)</label>
-        <input
-            type="number"
-            id="depositAmount"
-            min="100"
-            step="0.01"
-            placeholder="Enter amount"
-            required
-        >
+    <label>Deposit Amount (₦)</label>
 
-        <label>Sender Name</label>
-        <input
-            type="text"
-            id="senderName"
-            placeholder="Name used for payment"
-            required
-        >
+    <input
+        type="number"
+        id="depositAmount"
+        min="100"
+        max="1000000"
+        step="1"
+        placeholder="Enter amount"
+        required
+    >
 
-        <label>Payment Reference</label>
-        <input
-            type="text"
-            id="paymentReference"
-            placeholder="Enter payment reference"
-            required
-        >
-
-        <button type="submit">Submit Deposit Request</button>
-    </form>
-
+    <button type="submit">Pay with Paystack</button>
+</form>
     <p id="depositMessage"></p>
 </div>
     <!-- PAYNEX WITHDRAWAL FORM -->
@@ -662,7 +647,52 @@ document.getElementById("logout").addEventListener("click",async()=>{
 await supabase.auth.signOut();
 window.location.href="login.html";
 });
+// PAYNEX PAYSTACK PAYMENT RETURN VERIFICATION
 
+async function verifyPaystackReturn() {
+    const params = new URLSearchParams(window.location.search);
+    const reference = params.get("reference");
+
+    if (!reference) return;
+
+    const message = document.getElementById("depositMessage");
+
+    message.textContent = "Verifying your Paystack payment...";
+
+    try {
+        const { data, error } = await supabase.functions.invoke(
+            "verify-paystack",
+            {
+                body: { reference: reference }
+            }
+        );
+
+        if (error || !data || !data.success) {
+            throw new Error(
+                data?.error || error?.message ||
+                "Payment verification failed."
+            );
+        }
+
+        message.textContent =
+            data.message || "Payment verified successfully.";
+
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+
+        await loadProfile();
+        await loadTransactions();
+
+    } catch (error) {
+        console.error("PAYNEX PAYMENT VERIFICATION:", error);
+        message.textContent = error.message;
+    }
+}
+
+verifyPaystackReturn();
 loadProfile();loadTransactions();loadWithdrawalHistory();
 
 </script>

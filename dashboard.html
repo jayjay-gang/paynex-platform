@@ -519,55 +519,54 @@ if (walletError) {
         }).format(wallet.balance);
 }
 }
-// PAYNEX DEPOSIT SYSTEM
+// PAYNEX PAYSTACK DEPOSIT SYSTEM
 
 document.getElementById("depositForm").addEventListener("submit", async (e) => {
     e.preventDefault();
 
+    const form = e.target;
+    const button = form.querySelector("button");
     const message = document.getElementById("depositMessage");
-    const button = e.target.querySelector("button");
 
-    const amount = Number(document.getElementById("depositAmount").value);
-    const senderName = document.getElementById("senderName").value.trim();
-    const paymentReference = document.getElementById("paymentReference").value.trim();
+    const amount = Number(
+        document.getElementById("depositAmount").value
+    );
 
-    if (!Number.isFinite(amount) || amount < 100) {
-        message.textContent = "Minimum deposit is ₦100.";
+    if (!Number.isSafeInteger(amount) || amount < 100 || amount > 1000000) {
+        message.textContent =
+            "Enter a whole-number amount between ₦100 and ₦1,000,000.";
         return;
     }
 
     button.disabled = true;
-    button.textContent = "Submitting...";
+    button.textContent = "Connecting to Paystack...";
+    message.textContent = "Preparing secure payment...";
 
-    const { data: authData, error: authError } = await supabase.auth.getUser();
+    try {
+        const { data, error } = await supabase.functions.invoke(
+            "initialize-paystack",
+            {
+                body: { amount: amount }
+            }
+        );
 
-    if (authError || !authData.user) {
-        message.textContent = "Please log in again.";
+        if (error || !data || !data.success || !data.authorization_url) {
+            throw new Error(
+                data?.error || error?.message || "Unable to start payment."
+            );
+        }
+
+        message.textContent = "Redirecting to Paystack...";
+
+        window.location.assign(data.authorization_url);
+
+    } catch (error) {
+        console.error("PAYNEX PAYSTACK ERROR:", error);
+        message.textContent = error.message;
+
         button.disabled = false;
-        button.textContent = "Submit Deposit Request";
-        return;
+        button.textContent = "Pay with Paystack";
     }
-
-    const { error } = await supabase
-        .from("deposit_requests")
-        .insert({
-            user_id: authData.user.id,
-            amount: amount,
-            sender_name: senderName,
-            payment_reference: paymentReference,
-            status: "pending"
-        });
-
-    if (error) {
-        console.error("DEPOSIT ERROR:", error);
-        message.textContent = "Deposit request failed: " + error.message;
-    } else {
-        message.textContent = "Deposit request submitted successfully! Awaiting verification.";
-        document.getElementById("depositForm").reset();
-    }
-
-    button.disabled = false;
-    button.textContent = "Submit Deposit Request";
 });
     // PAYNEX WITHDRAWAL SYSTEM
 

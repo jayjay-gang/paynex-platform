@@ -191,14 +191,26 @@ footer{text-align:center;padding:25px;color:#8492a6;font-size:12px}
             required
         >
 
-        <label>Bank Name</label>
-        <input
-            type="text"
-            id="bankName"
-            placeholder="Enter bank name"
-            required
-        >
-
+    <label>Bank Name</label>
+<select id="bankName" required>
+    <option value="">Select your bank</option>
+    <option value="058">GTBank</option>
+    <option value="044">Access Bank</option>
+    <option value="033">United Bank for Africa</option>
+    <option value="011">First Bank of Nigeria</option>
+    <option value="057">Zenith Bank</option>
+    <option value="032">Union Bank</option>
+    <option value="035">Wema Bank</option>
+    <option value="232">Sterling Bank</option>
+    <option value="050">Ecobank</option>
+    <option value="030">Heritage Bank</option>
+    <option value="076">Polaris Bank</option>
+    <option value="214">First City Monument Bank</option>
+    <option value="221">Stanbic IBTC Bank</option>
+    <option value="068">Standard Chartered Bank</option>
+    <option value="999992">OPay</option>
+    <option value="999991">PalmPay</option>
+</select>
         <label>Account Name</label>
         <input
             type="text"
@@ -568,8 +580,9 @@ document.getElementById("withdrawalForm")
         document.getElementById("withdrawalAmount").value
     );
 
-    const bankName =
-        document.getElementById("bankName").value.trim();
+    const bankSelect = document.getElementById("bankName");
+const bankCode = bankSelect.value;
+const bankName = bankSelect.options[bankSelect.selectedIndex].text;
 
     const accountName =
         document.getElementById("accountName").value.trim();
